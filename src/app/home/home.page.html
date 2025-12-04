@@ -1,0 +1,165 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <div class="terminal-header">
+      <ion-icon name="terminal-outline" class="blink"></ion-icon>
+      <span>SYS.OS.FAISCA // v0.9.5</span>
+    </div>
+    <div slot="end" class="battery">BAT: 14% [LOW]</div>
+  </ion-toolbar>
+
+  <ion-toolbar class="segment-toolbar">
+    <ion-segment [value]="currentFilter" (ionChange)="segmentChanged($event)" mode="md">
+      <ion-segment-button value="all"><ion-label>TUDO</ion-label></ion-segment-button>
+      <ion-segment-button value="recurso"><ion-label>REC</ion-label></ion-segment-button>
+      <ion-segment-button value="local"><ion-label>LOC</ion-label></ion-segment-button>
+      <ion-segment-button value="perigo"><ion-label>PER</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+
+  <!-- Dashboard -->
+  <div class="dashboard" *ngIf="currentFilter === 'all'">
+    <div class="stat-box">
+      <small>COLETADOS</small><h2>{{ stats.recurso }}</h2>
+    </div>
+    <div class="stat-box">
+      <small>MAPEADOS</small><h2>{{ stats.local }}</h2>
+    </div>
+    <div class="stat-box danger">
+      <small>AMEAÇAS</small><h2>{{ stats.perigo }}</h2>
+    </div>
+  </div>
+
+  <!-- Lista -->
+  <div class="list-container">
+    <div *ngIf="filteredEntries.length === 0" class="empty-state">
+      <p>>> AGUARDANDO DADOS...</p>
+    </div>
+
+    <ion-card *ngFor="let entry of filteredEntries" [class]="'entry-card ' + entry.type">
+      <div class="card-marker"></div>
+      <ion-card-content>
+        <div class="card-header">
+          <h3>{{ entry.title | uppercase }}</h3>
+          <ion-badge [class]="entry.type">{{ entry.type | uppercase }}</ion-badge>
+        </div>
+        <div class="meta-info">
+          <span *ngIf="entry.type === 'recurso'">QTD: {{ entry.meta }}</span>
+          <span *ngIf="entry.type === 'local'">COORD: {{ entry.meta }}</span>
+          <span *ngIf="entry.type === 'perigo'">RISCO: {{ entry.meta }}</span>
+          <span class="date"> | {{ entry.timestamp | date:'HH:mm' }}</span>
+        </div>
+        <p class="description">> {{ entry.description }}</p>
+        <ion-button fill="clear" color="danger" size="small" (click)="deleteEntry(entry.id)" class="trash-btn">
+          [ DELETAR ]
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- MODAL DINÂMICO -->
+  <ion-modal [isOpen]="isModalOpen" (didDismiss)="closeModal()" class="terminal-modal">
+    <ng-template>
+      <div class="modal-wrapper" [ngClass]="modalMode">
+        <!-- A cor da faixa muda com css baseada no tipo -->
+        <div class="hazard-stripe"></div>
+        
+        <div class="modal-head">
+          <!-- Título Dinâmico -->
+          <h2>>> NOVA_ENTRADA // <span [class]="'type-highlight ' + modalMode">{{ modalMode | uppercase }}</span></h2>
+          <ion-button fill="clear" (click)="closeModal()" class="close-btn">[ X ]</ion-button>
+        </div>
+
+        <form [formGroup]="logForm" (ngSubmit)="saveEntry()">
+          
+          <!-- O tipo fica oculto pois já foi escolhido no botão -->
+          <input type="hidden" formControlName="type">
+
+          <!-- CAMPOS PARA RECURSO -->
+          <ng-container *ngIf="modalMode === 'recurso'">
+            <ion-item class="terminal-item">
+              <ion-label position="stacked">NOME DO MATERIAL</ion-label>
+              <ion-input formControlName="title" placeholder="Ex: Bateria, Sucata..."></ion-input>
+            </ion-item>
+            <ion-item class="terminal-item">
+              <ion-label position="stacked">QUANTIDADE / ESTADO</ion-label>
+              <ion-input formControlName="meta" placeholder="Ex: 5 unidades, Danificado..."></ion-input>
+            </ion-item>
+            <ion-item class="terminal-item">
+              <ion-label position="stacked">ONDE ENCONTRAR / USO</ion-label>
+              <ion-textarea formControlName="description" rows="3" placeholder="Serve para reparar..."></ion-textarea>
+            </ion-item>
+          </ng-container>
+
+          <!-- CAMPOS PARA LOCAL -->
+          <ng-container *ngIf="modalMode === 'local'">
+            <ion-item class="terminal-item">
+              <ion-label position="stacked">NOME DO LOCAL</ion-label>
+              <ion-input formControlName="title" placeholder="Ex: Bunker Norte..."></ion-input>
+            </ion-item>
+            <ion-item class="terminal-item">
+              <ion-label position="stacked">COORDENADAS / SEGURANÇA</ion-label>
+              <ion-input formControlName="meta" placeholder="Ex: Setor 7, Porta Trancada..."></ion-input>
+            </ion-item>
+            <ion-item class="terminal-item">
+              <ion-label position="stacked">OBSERVAÇÕES DE ACESSO</ion-label>
+              <ion-textarea formControlName="description" rows="3" placeholder="Entrada pelos fundos..."></ion-textarea>
+            </ion-item>
+          </ng-container>
+
+          <!-- CAMPOS PARA PERIGO -->
+          <ng-container *ngIf="modalMode === 'perigo'">
+            <ion-item class="terminal-item danger-input">
+              <ion-label position="stacked">IDENTIFICAÇÃO DA AMEAÇA</ion-label>
+              <ion-input formControlName="title" placeholder="Ex: Torreta, Monstro..."></ion-input>
+            </ion-item>
+            <ion-item class="terminal-item danger-input">
+              <ion-label position="stacked">NÍVEL DE LETALIDADE</ion-label>
+              <ion-input formControlName="meta" placeholder="EXTREMO, MÉDIO, BAIXO"></ion-input>
+            </ion-item>
+            <ion-item class="terminal-item danger-input">
+              <ion-label position="stacked">COMPORTAMENTO / FUGA</ion-label>
+              <ion-textarea formControlName="description" rows="3" placeholder="Ataca ao ouvir som..."></ion-textarea>
+            </ion-item>
+          </ng-container>
+
+          <ion-button expand="block" type="submit" [disabled]="!logForm.valid" class="submit-btn">
+            [ GRAVAR DADOS ]
+          </ion-button>
+        </form>
+        
+        <div class="modal-footer-decor">SESSION: {{ currentSessionId }}</div>
+      </div>
+    </ng-template>
+  </ion-modal>
+
+  <!-- FAB EXPANSÍVEL -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button class="lethal-fab main-trigger">
+      <div class="fab-content">
+        <ion-icon name="add"></ion-icon>
+      </div>
+    </ion-fab-button>
+    
+    <ion-fab-list side="top">
+      <!-- Botão Perigo -->
+      <ion-fab-button color="danger" (click)="openModal('perigo')" data-desc="PERIGO">
+        <ion-icon name="warning-outline"></ion-icon>
+      </ion-fab-button>
+      
+      <!-- Botão Local -->
+      <ion-fab-button color="success" (click)="openModal('local')" data-desc="LOCAL">
+        <ion-icon name="map-outline"></ion-icon>
+      </ion-fab-button>
+      
+      <!-- Botão Recurso -->
+      <ion-fab-button color="secondary" (click)="openModal('recurso')" data-desc="RECURSO">
+        <ion-icon name="cube-outline"></ion-icon>
+      </ion-fab-button>
+    </ion-fab-list>
+  </ion-fab>
+</ion-content>

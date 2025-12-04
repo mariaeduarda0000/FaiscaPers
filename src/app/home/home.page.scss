@@ -1,0 +1,318 @@
+// --- Variáveis do Tema Roxo (Void Cyberpunk) ---
+$primary-purple: #bf00ff; // Roxo Neon Principal
+$bg-dark: #05000a;        // Preto profundo com tom violeta
+$bg-panel: #13001f;       // Fundo dos painéis (roxo muito escuro)
+$danger: #ff0055;         // Rosa/Vermelho Neon
+$resource: #00f7ff;       // Ciano Elétrico
+$local: #ccff00;          // Verde Ácido/Lima
+
+:host {
+  font-family: 'Courier New', Courier, monospace;
+  --ion-background-color: #{$bg-dark};
+  --ion-text-color: #{$primary-purple};
+  letter-spacing: 0.5px;
+}
+
+// Animação de Piscar
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.blink { animation: blink 1s step-start infinite; }
+
+// --- Header ---
+ion-toolbar {
+  --background: #020005; // Quase preto absoluto
+  --border-color: #{$primary-purple};
+  border-bottom: 2px solid $primary-purple;
+  box-shadow: 0 0 15px rgba($primary-purple, 0.3); // Brilho roxo suave
+
+  .terminal-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding-left: 10px;
+    text-shadow: 0 0 5px $primary-purple; // Efeito neon no texto
+    
+    ion-icon { font-size: 1.4rem; color: $primary-purple; }
+  }
+  .battery { padding-right: 15px; color: $danger; font-size: 0.8rem; font-weight: bold; text-shadow: 0 0 5px $danger; }
+}
+
+// --- Segments (Abas) ---
+ion-segment {
+  background: #0f001a;
+  padding: 5px;
+}
+
+ion-segment-button {
+  --color: #8a6c9e; // Lilás apagado
+  --color-checked: #{$primary-purple};
+  --indicator-color: #{$primary-purple};
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 1rem;
+  --border-radius: 0;
+  margin: 0 2px;
+  border: 1px solid transparent;
+  
+  &.segment-button-checked {
+    border-color: rgba($primary-purple, 0.5);
+    background: rgba($primary-purple, 0.15);
+    text-shadow: 0 0 8px $primary-purple;
+  }
+}
+
+// --- Efeitos CRT (Scanlines e Vinheta - Mantidos e ajustados) ---
+.scanlines {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  // Scanlines com leve tom roxo
+  background: linear-gradient(to bottom, transparent 50%, rgba(50, 0, 80, 0.2) 50%);
+  background-size: 100% 4px;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.5;
+}
+
+.vignette {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle, transparent 60%, rgba(5, 0, 10, 0.95) 100%);
+  pointer-events: none;
+  z-index: 998;
+}
+
+// --- Dashboard ---
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  padding: 15px;
+  
+  .stat-box {
+    border: 1px solid $primary-purple;
+    background: rgba($primary-purple, 0.08);
+    text-align: center;
+    padding: 10px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 10px rgba($primary-purple, 0.1) inset;
+
+    small { display: block; font-size: 0.6rem; letter-spacing: 1px; color: #d699ff; }
+    h2 { margin: 5px 0 0; font-size: 1.6rem; color: #fff; text-shadow: 0 0 10px $primary-purple; }
+    
+    &.danger { 
+      border-color: $danger; color: $danger; background: rgba($danger, 0.1);
+      h2 { color: $danger; text-shadow: 0 0 8px $danger; }
+      small { color: lighten($danger, 20%); }
+    }
+  }
+}
+
+// --- Lista de Registros ---
+.list-container {
+  padding: 0 10px 100px 10px; 
+  
+  .empty-state {
+    text-align: center; color: #6a4c7d; margin-top: 40px; font-size: 1.1rem;
+    font-weight: bold;
+    text-shadow: 0 0 2px #000;
+  }
+
+  .entry-card {
+    --background: #{$bg-panel};
+    --color: #e0d0ff; // Texto branco levemente lilás
+    border: 1px solid #3d005e;
+    margin: 15px 0;
+    position: relative;
+    overflow: visible;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+
+    // Marcador lateral colorido
+    .card-marker {
+      position: absolute; left: -1px; top: -1px; bottom: -1px; width: 6px;
+      z-index: 2;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+    }
+
+    // Cores específicas por tipo
+    &.recurso { .card-marker { background: $resource; box-shadow: 0 0 10px $resource; } ion-badge { --background: #{$resource}; color: black; } h3 { color: $resource; text-shadow: 0 0 5px rgba($resource, 0.7); } }
+    &.local { .card-marker { background: $local; box-shadow: 0 0 10px $local; } ion-badge { --background: #{$local}; color: black; } h3 { color: $local; text-shadow: 0 0 5px rgba($local, 0.7); } }
+    &.perigo { .card-marker { background: $danger; box-shadow: 0 0 10px $danger; } ion-badge { --background: #{$danger}; color: white; } h3 { color: $danger; text-shadow: 0 0 5px rgba($danger, 0.7); } }
+
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 5px; border-bottom: 1px dashed #5a1a85; margin-bottom: 8px;
+      
+      h3 { margin: 0; font-weight: bold; font-size: 1.2rem; font-family: 'Courier New', monospace; }
+      ion-badge { border-radius: 0; font-family: monospace; font-size: 0.7rem; padding: 4px 6px; font-weight: 900; }
+    }
+
+    .meta-info {
+      font-size: 0.8rem; color: #9e7cb5; margin: 8px 0; font-family: monospace; display: flex; gap: 5px;
+      .date { color: #6a4a82; }
+    }
+
+    .description {
+      border-left: 2px solid #3d005e; padding-left: 10px; color: #dcd1e8; font-size: 0.9rem; margin-bottom: 15px; line-height: 1.4;
+    }
+
+    .trash-btn {
+      width: 100%; margin: 0; --border-radius: 0; border-top: 1px solid #3d005e; font-weight: bold; --color: #8c6ba3;
+      &:hover { --color: #{$danger}; background: rgba($danger, 0.1); }
+    }
+  }
+}
+
+// --- FAB LIST & BOTÃO ROXO INDUSTRIAL ---
+ion-fab-button.main-trigger {
+  --background: #0a0014;
+  --color: #{$primary-purple};
+  --border-radius: 0;
+  --box-shadow: 0 0 0 2px #{$primary-purple}, 0 0 15px rgba($primary-purple, 0.6); // Glow roxo
+  width: 70px; height: 70px;
+  font-weight: bold;
+  border: 2px solid #000;
+  overflow: hidden;
+  margin-bottom: 10px; margin-right: 5px;
+
+  // Scanline roxa
+  &::after {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(rgba($primary-purple, 0.6), transparent);
+    animation: scan 2.5s linear infinite; pointer-events: none;
+  }
+  
+  ion-icon { font-size: 2.5rem; filter: drop-shadow(0 0 5px $primary-purple); }
+
+  &:hover {
+    --background: #{$primary-purple}; --color: #fff; transform: scale(1.05);
+  }
+}
+
+@keyframes scan {
+  0% { transform: translateY(-100%); } 100% { transform: translateY(100%); }
+}
+
+ion-fab-list {
+  margin-bottom: 15px;
+  
+  ion-fab-button {
+    --border-radius: 0;
+    --box-shadow: none;
+    border: 1px solid rgba(190, 41, 236, 0.3);
+    margin-bottom: 12px;
+    font-weight: bold;
+    width: 45px; height: 45px;
+    
+    // Labels flutuantes
+    &::after {
+      content: attr(data-desc);
+      position: absolute;
+      right: 55px;
+      background: #0f001f;
+      color: #e0d0ff;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-family: monospace;
+      border: 1px solid #5a1a85;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0px #000;
+    }
+
+    &[color="danger"] { --background: #{$danger}; --color: #fff; border-color: $danger; &::after { border-color: $danger; color: $danger; } }
+    &[color="success"] { --background: #{$local}; --color: #000; border-color: $local; &::after { border-color: $local; color: $local; } }
+    &[color="secondary"] { --background: #{$resource}; --color: #000; border-color: $resource; &::after { border-color: $resource; color: $resource; } }
+  }
+}
+
+// --- MODAL INDUSTRIAL ROXO ---
+::ng-deep ion-modal.terminal-modal {
+  --background: rgba(5, 0, 10, 0.95);
+  align-items: center; justify-content: center;
+  
+  .ion-page {
+    position: relative; display: block; contain: content;
+    max-height: 90%; max-width: 90%; margin: auto; background: transparent; overflow: visible;
+  }
+}
+
+.modal-wrapper {
+  background: #0f001a;
+  border: 2px solid $primary-purple;
+  box-shadow: 0 0 50px rgba($primary-purple, 0.25);
+  transition: all 0.3s ease;
+  padding-bottom: 0;
+
+  // Lógica de cores dinâmicas (Borda e Título)
+  &.recurso { border-color: $resource; .hazard-stripe { border-bottom-color: $resource; background: repeating-linear-gradient(45deg, darken($resource, 40%), darken($resource, 40%) 10px, #000 10px, #000 20px); } }
+  &.local { border-color: $local; .hazard-stripe { border-bottom-color: $local; background: repeating-linear-gradient(45deg, darken($local, 40%), darken($local, 40%) 10px, #000 10px, #000 20px); } }
+  &.perigo { border-color: $danger; .hazard-stripe { border-bottom-color: $danger; background: repeating-linear-gradient(45deg, darken($danger, 30%), darken($danger, 30%) 10px, #000 10px, #000 20px); } }
+  
+  // Faixa de Perigo Topo (Padrão Roxo)
+  .hazard-stripe {
+    height: 15px; width: 100%;
+    border-bottom: 2px solid $primary-purple;
+    // Padrão de listras roxas e pretas
+    background: repeating-linear-gradient(45deg, #6a0dad, #6a0dad 10px, #000 10px, #000 20px);
+  }
+
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center; padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid #3d005e;
+    
+    h2 { font-family: inherit; font-weight: bold; margin: 0; font-size: 1.1rem; color: #fff; text-shadow: 0 0 5px $primary-purple; }
+    
+    .type-highlight {
+        font-weight: 900; letter-spacing: 1px; margin-left: 5px;
+        &.recurso { color: $resource; text-shadow: 0 0 8px $resource; }
+        &.local { color: $local; text-shadow: 0 0 8px $local; }
+        &.perigo { color: $danger; text-shadow: 0 0 8px $danger; }
+    }
+
+    .close-btn { --color: #8c6ba3; font-weight: bold; font-family: monospace; &:hover { --color: #fff; } }
+  }
+
+  form { padding: 20px 20px 10px 20px; }
+
+  // Inputs Estilizados
+  .terminal-item {
+    --background: #05000a; --border-color: #3d005e; --color: #fff;
+    margin-bottom: 15px; border: 1px solid #3d005e;
+    
+    &.item-has-focus { border-color: $primary-purple; box-shadow: 0 0 5px rgba($primary-purple, 0.5); }
+    
+    ion-label { color: #a48cc9 !important; font-family: monospace; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+    
+    ion-input, ion-textarea {
+      font-family: inherit; font-weight: bold; --padding-start: 0; margin-top: 5px; font-size: 1rem;
+      --color: #ffffff !important; color: #ffffff !important;
+      --placeholder-color: #553366;
+    }
+
+    // Estilo especial para inputs de PERIGO
+    &.danger-input {
+        border-color: darken($danger, 20%);
+        ion-label { color: $danger !important; }
+        ion-input, ion-textarea { --color: lighten($danger, 10%) !important; color: lighten($danger, 10%) !important; }
+    }
+  }
+
+  .submit-btn {
+    --background: transparent; --color: #fff; --border-radius: 0;
+    font-family: monospace; font-weight: 900; margin-top: 20px; text-transform: uppercase; letter-spacing: 1px;
+    border: 2px solid #fff;
+    box-shadow: 0 0 5px rgba(255,255,255,0.2);
+    height: 50px;
+    &:hover { --background: $primary-purple; border-color: $primary-purple; box-shadow: 0 0 15px $primary-purple; }
+  }
+
+  .modal-footer-decor {
+    font-size: 0.6rem; color: #6a4c7d; text-align: right; padding: 8px 15px;
+    background: #020005; border-top: 1px solid #3d005e; font-family: monospace; letter-spacing: 1px;
+  }
+}

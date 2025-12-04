@@ -1,0 +1,7 @@
+{
+  "name": "Persis",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
